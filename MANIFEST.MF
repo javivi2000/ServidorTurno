@@ -1,0 +1,2 @@
+Main-Class: vista.Servidor
+Class-Path: lib/mysql-connector-j-9.1.0/mysql-connector-j-9.1.0.jar lib/JLayer1.0.1/jl1.0.1.jar

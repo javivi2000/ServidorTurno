@@ -1,0 +1,101 @@
+package vista;
+
+
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.util.List;
+
+import javax.swing.ImageIcon;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableColumnModel;
+
+import controlador.GestionTurnos;
+import controlador.GestionTurnosInterface;
+import modelo.dto.PanelDTO;
+
+
+
+public class Monitor extends JFrame{
+	
+	/**
+	 * Interface para el usuario que pulsa los turnos
+	 */
+	private static final long serialVersionUID = 1L;
+	private static final String[] columnNames = {"Servicio", "Mesa", "Numero"}; 
+	private JLabel lFondo = new JLabel();
+	private ImageIcon img = new ImageIcon("src/res/fondo.png");
+	private JTable table = null;
+	
+	
+	public Monitor () {
+		super("Tarificador");
+		
+	   
+        String[][] grid = new String[6][3];
+        GestionTurnosInterface gestionTurnos = new GestionTurnos();
+        
+        List <PanelDTO> datos = gestionTurnos.listadoPanelDTO();
+        int fila=0;
+        for (PanelDTO dato : datos ){
+        	grid[fila][0]=dato.getServicio().getServ_nombre();
+        	grid[fila][1]=dato.getMesa().getMesa_nombre();
+        	grid[fila][2]=dato.getServicio().getServ_letra()+dato.getCola().getCola_numero();
+        	fila++;
+        }
+	    table = new JTable (grid,columnNames);
+	    
+	    table.setDefaultRenderer (Object.class, new RenderCeldas());
+		table.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+		
+		setLayout (new FlowLayout());
+		
+		lFondo.setIcon(img);
+		lFondo.setVisible(true);
+		
+		add(lFondo);
+	
+		add(table);
+		table.getTableHeader().setFont(new Font("Warnock", 0, 18)); 
+	    table.setPreferredScrollableViewportSize(new Dimension(960, 200)); 
+	    table.setFont(new Font("Warnock", 0, 18)); 
+	    TableColumnModel columnModel = table.getColumnModel();
+	    for (int i = 0; i < columnModel.getColumnCount(); i++) {
+	    	columnModel.getColumn(i).setPreferredWidth(100);
+	    	
+	    }
+	    
+	    table.setRowHeight(30);
+	    //Creamos un JscrollPane y le agregamos la JTable  
+	    JScrollPane scrollPane = new JScrollPane(table);      
+	    //Agregamos el JScrollPane al contenedor       
+	    getContentPane().add(scrollPane, BorderLayout.CENTER);     
+	
+        
+	}
+	public void actualizar(){
+		DefaultTableModel modelo=new DefaultTableModel(null,columnNames);
+		GestionTurnosInterface gestionTurnos = new GestionTurnos();
+        List <PanelDTO> datos = gestionTurnos.listadoPanelDTO();
+		String fila[] = new String[3];
+        for (PanelDTO dato : datos ){
+        	fila[0]=dato.getServicio().getServ_nombre();
+        	fila[1]=dato.getMesa().getMesa_nombre();
+        	fila[2]=dato.getServicio().getServ_letra()+dato.getCola().getCola_numero();
+        	modelo.addRow(fila);
+        }
+        table.setModel(modelo);
+        modelo.fireTableDataChanged();
+		
+	}
+	
+
+	
+	
+	
+}
